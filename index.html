@@ -544,8 +544,14 @@
         state.fovDeg = diagonalToHorizontal(profile.match.diagonal, aspect);
         fovSource = profile.match.source + ' · 대각→수평 환산(가정)';
       } else {
-        state.fovDeg = profile.defaultFov;
-        fovSource = '기종별 제조사 사양 없음 · 기존 추정값';
+        // 기존 추정 화각은 가로형 16:9 영상의 수평 화각을 기준으로 정의되어 있다.
+        // 세로 영상에서는 영상 가로 축이 원래의 세로 축이므로 수평 화각을 재계산한다.
+        // 이 변환은 원본 센서의 촬영 범위가 동일하다는 가정이며 크롭 변경은 보정할 수 없다.
+        const refAspect = 16 / 9;
+        const refHorizontalRad = profile.defaultFov * Math.PI / 180;
+        const diagonalRad = 2 * Math.atan(Math.tan(refHorizontalRad / 2) * Math.sqrt(1 + refAspect * refAspect) / refAspect);
+        state.fovDeg = diagonalToHorizontal(diagonalRad * 180 / Math.PI, aspect);
+        fovSource = '기종별 사양 미확인 · 16:9 가로 기준 추정 화각을 현재 영상 비율로 환산';
       }
       baseFov = state.fovDeg;
       els.fovInput.value = state.fovDeg.toFixed(2);
@@ -562,6 +568,17 @@
       recalculateFromMarkers();
     }
     function autoTuneFovFromStream(stream) { updateCameraProfile(); }
+    // 회전 후 브라우저가 카메라 영상의 가로/세로 픽셀 수를 변경하면 화각을 다시 계산.
+    let lastVideoDimensions = '';
+    function refreshFovOnVideoDimensionChange() {
+      const dims = `${els.video.videoWidth}x${els.video.videoHeight}`;
+      if (els.video.videoWidth && els.video.videoHeight && dims !== lastVideoDimensions) {
+        lastVideoDimensions = dims;
+        updateCameraProfile();
+      }
+    }
+    els.video.addEventListener('resize', refreshFovOnVideoDimensionChange);
+    window.addEventListener('orientationchange', () => setTimeout(refreshFovOnVideoDimensionChange, 350));
     async function detectDetailedModel() {
       try {
         if (navigator.userAgentData?.getHighEntropyValues) {
