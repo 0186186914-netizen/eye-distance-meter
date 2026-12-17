@@ -318,6 +318,15 @@
 </head>
 <body>
   <div class="flash" id="flashOverlay"></div>
+  <div id="micWelcome" class="modal-backdrop open" role="dialog" aria-modal="true" aria-label="마이크 사용 허용">
+    <div class="modal">
+      <h2>음성 촬영을 위한 마이크 연결</h2>
+      <p style="margin:0;line-height:1.6;">처음 실행할 때 아래 버튼을 누르면 브라우저의 마이크 사용 허용 창이 표시됩니다. <strong>허용</strong>을 선택하면 “촬영” 음성 명령을 인식합니다.</p>
+      <button class="primary" id="micWelcomeBtn">마이크 사용 허용 및 음성 시작</button>
+      <button id="micWelcomeSkip">나중에 연결</button>
+      <div id="micWelcomeStatus" style="font-size:0.8rem;color:#64748b;"></div>
+    </div>
+  </div>
 
   <div class="app">
     <div class="header">
@@ -643,6 +652,15 @@
           diagHtml += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke-width="${strokeMm}" />`;
         });
       });
+      // 기존 45도 대각선은 유지하고, 추가 방사선을 5도 간격으로 배치.
+      // 추가선 길이는 기존 대각선의 1/2(5.165mm), 중심에서 15mm 떨어진 곳에서 시작.
+      for (let deg = 0; deg < 360; deg += 5) {
+        if (deg % 45 === 0) continue; // 기존 축과 중복 방지
+        const rad = deg * Math.PI / 180;
+        const ux = Math.cos(rad), uy = Math.sin(rad);
+        const start = 15, end = start + dLen / 2;
+        diagHtml += `<line x1="${(ux * start).toFixed(3)}" y1="${(uy * start).toFixed(3)}" x2="${(ux * end).toFixed(3)}" y2="${(uy * end).toFixed(3)}" stroke-width="${strokeMm}" />`;
+      }
       els.diagAxes.innerHTML = diagHtml;
     }
 
@@ -981,6 +999,17 @@
           });
         });
 
+        // JPG에도 화면과 동일한 5도 간격 추가 방사선 기록
+        for (let deg = 0; deg < 360; deg += 5) {
+          if (deg % 45 === 0) continue;
+          const rad = deg * Math.PI / 180;
+          const ux = Math.cos(rad), uy = Math.sin(rad);
+          ctx.beginPath();
+          ctx.moveTo(cx + ux * 15 * mmToPx, cy + uy * 15 * mmToPx);
+          ctx.lineTo(cx + ux * (15 + 10.33 / 2) * mmToPx, cy + uy * (15 + 10.33 / 2) * mmToPx);
+          ctx.stroke();
+        }
+
         ctx.fillStyle = '#000000';
         ctx.font = `bold ${(digitHeightMm * 1.38 * mmToPx).toFixed(1)}px Arial, sans-serif`;
         ctx.textAlign = 'center';
@@ -1180,8 +1209,25 @@
     loadDeviceSettings();
     updateOptotype();
     startCamera();
-    // 별도 음성 ON 버튼을 누르지 않아도 페이지 진입 시 바로 연결 시도
-    startVoice();
+    // 브라우저는 사용자 클릭 없이 마이크 권한 팝업을 보장하지 않으므로
+    // 첫 화면에 승인 버튼을 표시하여 첫 터치로 권한 요청을 시작합니다.
+    document.getElementById('micWelcomeBtn').addEventListener('click', async () => {
+      const status = document.getElementById('micWelcomeStatus');
+      status.textContent = '마이크 권한 요청 중…';
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('HTTPS 연결이 필요합니다.');
+        const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micStream.getTracks().forEach(t => t.stop());
+        document.getElementById('micWelcome').classList.remove('open');
+        startVoice();
+      } catch (err) {
+        status.textContent = '마이크 허용 실패: ' + (err.message || err.name) + ' · 브라우저 설정에서 마이크 권한을 확인하세요.';
+      }
+    });
+    document.getElementById('micWelcomeSkip').addEventListener('click', () => {
+      document.getElementById('micWelcome').classList.remove('open');
+      els.voiceStatus.textContent = '마이크 연결 대기: 음성 버튼으로 시작할 수 있습니다.';
+    });
   </script>
 </body>
 </html>
