@@ -1070,7 +1070,7 @@
     const signedDelta = (a, b) => ((a - b + 540) % 360) - 180;
     function onRotationSensor(e) {
       if (e.alpha == null || !Number.isFinite(e.alpha)) return;
-      // alpha: 나침반 방향 회전. 표준 alpha 증가 방향을 화면의 시계방향으로 취급.
+      // 사용 기기의 실제 회전 방향에 맞춰 기존 시계/반시계 판정을 반전.
       const raw = normalize360(e.alpha);
       rotation.current = raw;
       if (!rotation.active) return;
@@ -1078,8 +1078,9 @@
       rotation.last = raw;
       // 시계방향: 180 - 각도, 반시계방향: 0 + 각도.
       // 양 방향 모두 0~180 범위로 환산.
-      const clockwise = rotation.accumulated >= 0;
-      const angle = clockwise ? 180 - rotation.accumulated : -rotation.accumulated;
+      const clockwise = rotation.accumulated < 0;
+      const magnitude = Math.abs(rotation.accumulated);
+      const angle = clockwise ? 180 - magnitude : magnitude;
       const shown = ((angle % 180) + 180) % 180;
       rotationAngleEl.textContent = `${shown.toFixed(1)}°`;
       rotationStatusEl.textContent = clockwise ? '시계 방향 기준' : '반시계 방향 기준';
