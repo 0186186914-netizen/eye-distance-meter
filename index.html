@@ -20,11 +20,11 @@
       --cm-scale: 1;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 12px;
+      padding: 16px;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -39,10 +39,10 @@
       background: var(--card);
       border-radius: 20px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-      padding: 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .header {
@@ -50,19 +50,13 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .title {
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 800;
       margin: 0;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
     }
 
     .status-row {
@@ -88,47 +82,6 @@
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.err { background: #fee2e2; color: #991b1b; }
     .badge.info { background: #dbeafe; color: #1e40af; }
-
-    /* 회전 각도 표시 패널 */
-    .angle-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px 14px;
-      flex-wrap: wrap;
-    }
-
-    .angle-main {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .angle-label {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .angle-deg {
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: var(--primary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .angle-dir {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #0f172a;
-      background: #e2e8f0;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
 
     /* 카메라 눈동자 스트립 (4.5배 확대) */
     .eye-strip {
@@ -183,15 +136,15 @@
 
     .marker {
       position: absolute;
-      width: 30px;
-      height: 30px;
-      margin-left: -15px;
-      margin-top: -15px;
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      margin-top: -14px;
       border-radius: 50%;
       border: 2.5px solid #22c55e;
       background: rgba(34, 197, 94, 0.22);
       color: #ffffff;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -199,7 +152,6 @@
       cursor: grab;
       z-index: 5;
       box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
-      touch-action: none;
     }
 
     .marker:active { cursor: grabbing; }
@@ -230,21 +182,18 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      padding: 8px 0;
+      padding: 12px 0;
     }
 
     .optotype-caption {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
       font-weight: 600;
-      text-align: center;
     }
 
     .optotype-box {
       width: calc(7cm * var(--cm-scale));
       height: calc(7cm * var(--cm-scale));
-      max-width: 92vw;
-      max-height: 92vw;
       background: #ffffff;
       border: 1.5px solid #94a3b8;
       border-radius: 6px;
@@ -273,7 +222,7 @@
     }
 
     .metric-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
-    .metric-val { font-size: 1.02rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .metric-val { font-size: 1.05rem; font-weight: 800; color: var(--text); margin-top: 2px; }
 
     .btn-row {
       display: flex;
@@ -283,10 +232,10 @@
 
     button {
       flex: 1 1 auto;
-      padding: 10px 12px;
+      padding: 10px 14px;
       border: none;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.15s, transform 0.08s;
@@ -373,11 +322,7 @@
   <div class="app">
     <div class="header">
       <h1 class="title">시표 거리 측정기 (바닥 수평 모드)</h1>
-      <div class="header-actions">
-        <button id="sensorBtn" style="flex:0 0 auto; font-size:0.78rem; padding:6px 10px;">회전 센서 켜기</button>
-        <button id="rotRefBtn" class="primary" style="flex:0 0 auto; font-size:0.78rem; padding:6px 12px;">회전 기준 버튼</button>
-        <button id="setRefBtn" style="flex:0 0 auto; font-size:0.78rem; padding:6px 10px;">현재 위치 기준 고정</button>
-      </div>
+      <button id="setRefBtn" style="flex:0 0 auto; font-size:0.8rem; padding:6px 10px;">현재 위치 기준 고정</button>
     </div>
 
     <div class="status-row">
@@ -385,16 +330,12 @@
       <span class="badge" id="modeBadge">기준거리(PD/홍채)</span>
       <span class="badge" id="refStatus">기준 미설정</span>
       <span class="badge" id="refBaselineInfo">기준: -</span>
-      <span class="badge" id="tiltInfo">회전 각도: 0°</span>
+      <span class="badge" id="tiltInfo">기울기: 0°</span>
     </div>
 
-    <!-- 핸드폰 화면 회전 각도 표기 (수직·수평 무관, 회전 기준 버튼 축 기준) -->
-    <div class="angle-banner">
-      <div class="angle-main">
-        <span class="angle-label">모니터 회전 각도</span>
-        <span class="angle-deg" id="rotationAngleVal">0°</span>
-      </div>
-      <span class="angle-dir" id="rotationDirLabel">회전 기준 버튼을 눌러 축을 설정하세요</span>
+    <div class="rotation-panel" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#eff6ff;padding:12px;border-radius:12px;border:1px solid #bfdbfe;">
+      <button class="primary" id="rotationRefBtn" style="flex:0 0 auto;">회전 기준 버튼</button>
+      <div style="flex:1;text-align:center;"><div style="font-size:0.78rem;color:#475569;">회전 표시각</div><div id="rotationAngle" style="font-size:2rem;font-weight:800;">—°</div><div id="rotationStatus" style="font-size:0.75rem;color:#64748b;">버튼을 눌러 기준 설정</div></div>
     </div>
 
     <!-- 1. 측정 거리 -->
@@ -485,6 +426,7 @@
   </div>
 
   <script>
+    // 카메라 영상 확대 배율 (실시간 화면, 동공 좌표, 홍채 직경, 거리 계산, JPG 캡처 공통 적용)
     const CAMERA_ZOOM = 4.5;
     const STORAGE_KEY = 'optotype_dist_settings_v2';
 
@@ -501,9 +443,710 @@
       refStatus: document.getElementById('refStatus'),
       refBaselineInfo: document.getElementById('refBaselineInfo'),
       tiltInfo: document.getElementById('tiltInfo'),
-      rotationAngleVal: document.getElementById('rotationAngleVal'),
-      rotationDirLabel: document.getElementById('rotationDirLabel'),
-      sensorBtn: document.getElementById('sensorBtn'),
-      rotRefBtn: document.getElementById('rotRefBtn'),
       setRefBtn: document.getElementById('setRefBtn'),
-      distVal: document.getElementById
+      distVal: document.getElementById('distVal'),
+      digitSizeVal: document.getElementById('digitSizeVal'),
+      strokeVal: document.getElementById('strokeVal'),
+      mainAxes: document.getElementById('mainAxes'),
+      diagAxes: document.getElementById('diagAxes'),
+      centerGap: document.getElementById('centerGap'),
+      optotypeDigit: document.getElementById('optotypeDigit'),
+      manualDistSlider: document.getElementById('manualDistSlider'),
+      manualDistLabel: document.getElementById('manualDistLabel'),
+      retryCamBtn: document.getElementById('retryCamBtn'),
+      voiceBtn: document.getElementById('voiceBtn'),
+      settingsBtn: document.getElementById('settingsBtn'),
+      captureBtn: document.getElementById('captureBtn'),
+      voiceStatus: document.getElementById('voiceStatus'),
+      settingsModal: document.getElementById('settingsModal'),
+      modalDeviceInfo: document.getElementById('modalDeviceInfo'),
+      pdInput: document.getElementById('pdInput'),
+      fovInput: document.getElementById('fovInput'),
+      scaleInput: document.getElementById('scaleInput'),
+      scaleVal: document.getElementById('scaleVal'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      flashOverlay: document.getElementById('flashOverlay')
+    };
+
+    const state = {
+      stream: null,
+      faceMesh: null,
+      autoTrack: true,
+      lx: 0.38,
+      ly: 0.50,
+      rx: 0.62,
+      ry: 0.50,
+      irisPx: 0,
+      pdMm: 63,
+      fovDeg: 65,
+      scale: 1.0,
+      distM: 0.40,
+      refDistM: null,
+      voiceActive: false,
+      recognition: null,
+      lastCaptureAt: 0
+    };
+
+    // 기기 자동 감지 및 프리셋 (전면 카메라 대표 가로 화각 FOV)
+    function detectDeviceProfile() {
+      const ua = navigator.userAgent || '';
+      const dpr = window.devicePixelRatio || 1;
+      const w = screen.width;
+      const h = screen.height;
+      let label = 'PC/웹캠';
+      let defaultFov = 62;
+
+      if (/iPhone/i.test(ua)) {
+        // iPhone 전면 TrueDepth 카메라 (대부분 12MP 광각 기준 가로 화각 약 66~70도)
+        label = 'iPhone';
+        defaultFov = (w >= 428 || h >= 926) ? 69 : 67;
+      } else if (/iPad/i.test(ua)) {
+        // iPad 초광각 센터 스테이지 전면 카메라 대응
+        label = 'iPad';
+        defaultFov = 72;
+      } else if (/SM-S9|SM-G99|SM-G98/i.test(ua)) {
+        label = 'Galaxy S';
+        defaultFov = 70;
+      } else if (/SM-F7|SM-F9/i.test(ua)) {
+        label = 'Galaxy Z';
+        defaultFov = 72;
+      } else if (/SM-|Galaxy|Samsung/i.test(ua)) {
+        label = 'Galaxy';
+        defaultFov = 69;
+      } else if (/Pixel/i.test(ua)) {
+        label = 'Pixel';
+        defaultFov = 71;
+      } else if (/Android/i.test(ua)) {
+        label = 'Android';
+        defaultFov = 68;
+      }
+      return { label, defaultFov, infoText: `${label} · ${w}×${h} (DPR ${dpr.toFixed(1)})` };
+    }
+
+    // 실제 연결된 카메라 트랙의 해상도 비율을 읽어 가로 화각(FOV)을 자동 보정
+    function autoTuneFovFromStream(stream) {
+      if (!stream) return;
+      const track = stream.getVideoTracks()[0];
+      if (!track || typeof track.getSettings !== 'function') return;
+
+      const s = track.getSettings();
+      const vw = s.width || els.video.videoWidth || 1280;
+      const vh = s.height || els.video.videoHeight || 720;
+      const aspect = vw / vh;
+
+      // 사용자가 직접 설정 모달에서 저장한 값이 없을 때만 스트림 비율 기반 자동 보정
+      let hasUserSavedFov = false;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (typeof saved.fovDeg === 'number') hasUserSavedFov = true;
+      } catch (e) {}
+
+      if (!hasUserSavedFov) {
+        const profile = detectDeviceProfile();
+        // 세로 모드(aspect < 1)일 때는 센서 크롭을 반영해 가로 화각을 자동 조정
+        let tunedFov = profile.defaultFov;
+        if (aspect < 1) {
+          tunedFov = Math.round(Math.max(42, Math.min(72, profile.defaultFov * Math.max(0.72, aspect))));
+        } else {
+          tunedFov = profile.defaultFov;
+        }
+        state.fovDeg = tunedFov;
+        els.fovInput.value = tunedFov;
+        els.deviceBadge.textContent = `기기: ${profile.label} (화각 ${tunedFov}°)`;
+        els.modalDeviceInfo.textContent = `${profile.infoText} · 영상 ${vw}×${vh} · 자동 FOV ${tunedFov}°`;
+        recalculateFromMarkers();
+      } else {
+        els.deviceBadge.textContent = `기기: ${detectDeviceProfile().label} (화각 ${state.fovDeg}°)`;
+      }
+    }
+
+    function loadDeviceSettings() {
+      const profile = detectDeviceProfile();
+      state.fovDeg = profile.defaultFov;
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (typeof saved.pdMm === 'number') state.pdMm = saved.pdMm;
+        if (typeof saved.fovDeg === 'number') state.fovDeg = saved.fovDeg;
+        if (typeof saved.scale === 'number') state.scale = saved.scale;
+      } catch (e) {}
+
+      els.pdInput.value = state.pdMm;
+      els.fovInput.value = state.fovDeg;
+      els.scaleInput.value = state.scale;
+      els.scaleVal.textContent = state.scale.toFixed(2);
+      document.documentElement.style.setProperty('--cm-scale', state.scale);
+      els.deviceBadge.textContent = `기기: ${profile.label} (화각 ${state.fovDeg}°)`;
+      els.modalDeviceInfo.textContent = profile.infoText;
+    }
+
+    function saveDeviceSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          pdMm: state.pdMm,
+          fovDeg: state.fovDeg,
+          scale: state.scale
+        }));
+      } catch (e) {}
+    }
+
+    // 거리 계산 및 3줄 방사선 시표 실시간 갱신
+    function updateOptotype() {
+      const dMm = state.distM * 1000;
+      // 1.0 시력 (5 arcmin): 높이 = 2 * d * tan(2.5')
+      const fiveArcMinHalfRad = (2.5 / 60) * (Math.PI / 180);
+      const digitHeightMm = Math.max(0.4, 2 * dMm * Math.tan(fiveArcMinHalfRad));
+      // 선 폭 = 1.0 시력 폭 (높이 / 5 = 1 arcmin)
+      const strokeMm = Math.max(0.08, digitHeightMm / 5);
+      // 선 사이 빈 간격 = 폭의 3배 => 중심 간격(offset) = strokeMm * 4
+      const lineOffset = strokeMm * 4;
+
+      els.distVal.textContent = `${state.distM.toFixed(2)} m`;
+      els.digitSizeVal.textContent = `${digitHeightMm.toFixed(2)} mm`;
+      els.strokeVal.textContent = `${strokeMm.toFixed(2)} / ${(strokeMm * 3).toFixed(2)} mm`;
+      els.manualDistSlider.value = Math.min(1.5, Math.max(0.2, state.distM)).toFixed(2);
+      els.manualDistLabel.textContent = `${state.distM.toFixed(2)}m`;
+
+      // 중앙 여백 반경 및 숫자 '3' 크기
+      const gapR = Math.max(4.5, digitHeightMm * 1.15);
+      els.centerGap.setAttribute('r', gapR.toFixed(2));
+      els.optotypeDigit.setAttribute('font-size', (digitHeightMm * 1.38).toFixed(2));
+
+      // 수직(31mm), 수평(15.5mm), 대각선(10.33mm) 3줄 렌더링
+      const vLen = 31;
+      const hLen = 15.5;
+      const dLen = 10.33;
+      const rStart = gapR;
+
+      let mainHtml = '';
+      [-lineOffset, 0, lineOffset].forEach(off => {
+        // 수직 상/하
+        mainHtml += `<line x1="${off}" y1="${-rStart}" x2="${off}" y2="${-Math.min(34, vLen)}" stroke-width="${strokeMm}" />`;
+        mainHtml += `<line x1="${off}" y1="${rStart}" x2="${off}" y2="${Math.min(34, vLen)}" stroke-width="${strokeMm}" />`;
+        // 수평 좌/우
+        mainHtml += `<line x1="${-rStart}" y1="${off}" x2="${-Math.min(34, rStart + hLen * 0.65)}" y2="${off}" stroke-width="${strokeMm}" />`;
+        mainHtml += `<line x1="${rStart}" y1="${off}" x2="${Math.min(34, rStart + hLen * 0.65)}" y2="${off}" stroke-width="${strokeMm}" />`;
+      });
+      els.mainAxes.innerHTML = mainHtml;
+
+      let diagHtml = '';
+      [45, 135, 225, 315].forEach(deg => {
+        const rad = deg * Math.PI / 180;
+        const ux = Math.cos(rad);
+        const uy = Math.sin(rad);
+        const nx = -uy;
+        const ny = ux;
+        [-lineOffset, 0, lineOffset].forEach(off => {
+          const x1 = ux * rStart + nx * off;
+          const y1 = uy * rStart + ny * off;
+          const x2 = ux * (rStart + dLen) + nx * off;
+          const y2 = uy * (rStart + dLen) + ny * off;
+          diagHtml += `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke-width="${strokeMm}" />`;
+        });
+      });
+      els.diagAxes.innerHTML = diagHtml;
+    }
+
+    function recalculateFromMarkers() {
+      const rect = els.eyeStrip.getBoundingClientRect();
+      if (!rect.width) return;
+
+      const lxPx = state.lx * rect.width;
+      const lyPx = state.ly * rect.height;
+      const rxPx = state.rx * rect.width;
+      const ryPx = state.ry * rect.height;
+      const pdPx = Math.hypot(rxPx - lxPx, ryPx - lyPx);
+
+      els.markerL.style.left = `${(state.lx * 100).toFixed(2)}%`;
+      els.markerL.style.top = `${(state.ly * 100).toFixed(2)}%`;
+      els.markerR.style.left = `${(state.rx * 100).toFixed(2)}%`;
+      els.markerR.style.top = `${(state.ry * 100).toFixed(2)}%`;
+
+      // 4.5배 확대된 영상 기준 초점거리(focalPx)
+      const fovRad = (state.fovDeg * Math.PI) / 180;
+      const focalPx = (rect.width / (2 * Math.tan(fovRad / 2))) * CAMERA_ZOOM;
+
+      if (pdPx > 8) {
+        const distMm = (state.pdMm * focalPx) / pdPx;
+        state.distM = Math.min(2.0, Math.max(0.18, distMm / 1000));
+        els.modeBadge.textContent = '기준: 양안 PD 자동';
+      } else if (state.irisPx > 4) {
+        const distMm = (11.0 * focalPx) / state.irisPx;
+        state.distM = Math.min(2.0, Math.max(0.18, distMm / 1000));
+        els.modeBadge.textContent = '기준: 홍채 11mm';
+      }
+
+      updateOptotype();
+    }
+
+    // 마커 수동 드래그
+    function makeDraggable(markerEl, keyX, keyY) {
+      let dragging = false;
+      markerEl.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        markerEl.setPointerCapture(e.pointerId);
+        state.autoTrack = false;
+        els.autoTrackToggle.checked = false;
+        els.trackStatus.textContent = '수동 드래그 모드';
+      });
+      markerEl.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const rect = els.eyeStrip.getBoundingClientRect();
+        state[keyX] = Math.min(0.95, Math.max(0.05, (e.clientX - rect.left) / rect.width));
+        state[keyY] = Math.min(0.92, Math.max(0.08, (e.clientY - rect.top) / rect.height));
+        recalculateFromMarkers();
+      });
+      markerEl.addEventListener('pointerup', () => { dragging = false; });
+    }
+    makeDraggable(els.markerL, 'lx', 'ly');
+    makeDraggable(els.markerR, 'rx', 'ry');
+
+    // 카메라 연결 (PC/모바일 호환 fallback 포함)
+    async function startCamera() {
+      els.camStatus.textContent = '카메라 연결 중...';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        els.camStatus.textContent = '보안 차단 (Chrome/Edge에서 직접 열기)';
+        return;
+      }
+      try {
+        if (state.stream) {
+          state.stream.getTracks().forEach(t => t.stop());
+        }
+        try {
+          state.stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+        } catch (firstErr) {
+          state.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+        els.video.srcObject = state.stream;
+        await els.video.play();
+        autoTuneFovFromStream(state.stream);
+        els.camStatus.textContent = `카메라 연결됨 (4.5× 확대 · FOV ${state.fovDeg}°)`;
+        initFaceMesh();
+      } catch (err) {
+        let msg = '카메라 연결 실패';
+        if (err.name === 'NotAllowedError') msg = '권한 거부됨 (브라우저 허용 필요)';
+        else if (err.name === 'NotFoundError') msg = '카메라 장치 없음';
+        else if (err.name === 'NotReadableError') msg = '다른 앱에서 사용 중';
+        els.camStatus.textContent = msg;
+      }
+    }
+
+    // MediaPipe FaceMesh 눈동자 자동 추적
+    function initFaceMesh() {
+      if (state.faceMesh || typeof FaceMesh === 'undefined') {
+        if (typeof FaceMesh === 'undefined') {
+          els.trackStatus.textContent = 'AI 모듈 로드 실패 (수동 가능)';
+        }
+        return;
+      }
+      try {
+        const fm = new FaceMesh({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+        });
+        fm.setOptions({
+          maxNumFaces: 1,
+          refineLandmarks: true,
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+        fm.onResults((results) => {
+          if (!state.autoTrack) return;
+          if (!results.multiFaceLandmarks || !results.multiFaceLandmarks.length) {
+            els.trackStatus.textContent = '얼굴 찾는 중 (눈을 중앙에 맞춰주세요)';
+            return;
+          }
+          const lm = results.multiFaceLandmarks[0];
+          const rect = els.eyeStrip.getBoundingClientRect();
+          const vw = els.video.videoWidth || 1280;
+          const vh = els.video.videoHeight || 720;
+
+          // object-fit: cover 기준 원본 영상 -> 스트립 좌표 변환
+          const stripAspect = rect.width / rect.height;
+          const videoAspect = vw / vh;
+          let scaleX = 1, scaleY = 1;
+          if (videoAspect > stripAspect) {
+            scaleX = videoAspect / stripAspect;
+          } else {
+            scaleY = stripAspect / videoAspect;
+          }
+
+          // 좌/우 동공 중심 (미러링 + cover 보정 + 4.5배 확대 좌표 변환)
+          const mapX = (nx) => 0.5 + ((1 - nx) - 0.5) * scaleX * CAMERA_ZOOM;
+          const mapY = (ny) => 0.5 + (ny - 0.5) * scaleY * CAMERA_ZOOM;
+
+          const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+          state.lx = clamp(mapX(lm[468].x), 0.04, 0.96);
+          state.ly = clamp(mapY(lm[468].y), 0.08, 0.92);
+          state.rx = clamp(mapX(lm[473].x), 0.04, 0.96);
+          state.ry = clamp(mapY(lm[473].y), 0.08, 0.92);
+
+          const irisOrigPx = Math.hypot(
+            (lm[469].x - lm[471].x) * rect.width * scaleX,
+            (lm[469].y - lm[471].y) * rect.height * scaleY
+          );
+          state.irisPx = irisOrigPx * CAMERA_ZOOM;
+
+          els.trackStatus.textContent = `눈동자 자동 추적 중 (거리 ${state.distM.toFixed(2)}m)`;
+          recalculateFromMarkers();
+        });
+        state.faceMesh = fm;
+
+        let isProcessing = false;
+        const loop = async () => {
+          if (els.video && els.video.readyState >= 2 && state.autoTrack && !isProcessing) {
+            isProcessing = true;
+            try {
+              await fm.send({ image: els.video });
+            } catch (e) {
+              // 프레임 처리 오류 무시
+            } finally {
+              isProcessing = false;
+            }
+          }
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      } catch (err) {
+        els.trackStatus.textContent = 'AI 초기화 실패 (수동 가능)';
+      }
+    }
+
+    // 음성 인식 ('촬영' 명령 시 JPG 캡처 & 저장)
+    function toggleVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        els.voiceStatus.textContent = '이 브라우저는 음성 인식을 지원하지 않습니다 (Chrome 권장)';
+        return;
+      }
+      if (state.voiceActive && state.recognition) {
+        state.voiceActive = false;
+        state.recognition.stop();
+        els.voiceBtn.textContent = "음성 '촬영' 대기 ON";
+        els.voiceStatus.textContent = '음성 인식이 중지되었습니다.';
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = 'ko-KR';
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.onresult = (event) => {
+          const last = event.results[event.results.length - 1];
+          const text = (last[0].transcript || '').trim();
+          els.voiceStatus.textContent = `인식됨: "${text}"`;
+          if (text.includes('촬영')) {
+            const now = Date.now();
+            if (now - state.lastCaptureAt > 2500) {
+              state.lastCaptureAt = now;
+              captureCompositeImage();
+            }
+          }
+        };
+        rec.onerror = (e) => {
+          els.voiceStatus.textContent = `음성 오류: ${e.error}`;
+        };
+        rec.onend = () => {
+          if (state.voiceActive) {
+            try { rec.start(); } catch (e) {}
+          }
+        };
+        rec.start();
+        state.recognition = rec;
+        state.voiceActive = true;
+        els.voiceBtn.textContent = "음성 '촬영' 대기 OFF";
+        els.voiceStatus.textContent = "음성 인식 중... '촬영'이라고 말씀해 주세요.";
+      } catch (err) {
+        els.voiceStatus.textContent = `음성 시작 실패: ${err.message}`;
+      }
+    }
+
+    // 현재 화면 그대로(1. 측정 거리 -> 2. 방사선 시표 -> 3. 4.5배 확대 카메라 영상 + L/R 마커) JPG 캡처 & 저장
+    function captureCompositeImage() {
+      try {
+        els.flashOverlay.classList.add('active');
+        setTimeout(() => els.flashOverlay.classList.remove('active'), 220);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 900;
+        canvas.height = 1180;
+        const ctx = canvas.getContext('2d');
+
+        // 전체 배경
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // 카드 배경
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.fillRect(30, 30, 840, 1120);
+        ctx.strokeRect(30, 30, 840, 1120);
+
+        // 1. 측정 거리 영역 (화면 상단과 동일)
+        const mx = 60, my = 60, mw = 780, mh = 110;
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.fillRect(mx, my, mw, mh);
+        ctx.strokeRect(mx, my, mw, mh);
+
+        const dMm = state.distM * 1000;
+        const fiveArcMinHalfRad = (2.5 / 60) * (Math.PI / 180);
+        const digitHeightMm = Math.max(0.4, 2 * dMm * Math.tan(fiveArcMinHalfRad));
+        const strokeMm = Math.max(0.08, digitHeightMm / 5);
+
+        const cols = [
+          { label: '측정 거리', val: els.distVal.textContent },
+          { label: '1.0 시력 숫자(3) 크기', val: els.digitSizeVal.textContent },
+          { label: '선 폭 / 간격(3배)', val: els.strokeVal.textContent }
+        ];
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        cols.forEach((col, i) => {
+          const tx = mx + (mw / 3) * (i + 0.5);
+          ctx.fillStyle = '#64748b';
+          ctx.font = 'bold 20px Arial, sans-serif';
+          ctx.fillText(col.label, tx, my + 38);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 30px Arial, sans-serif';
+          ctx.fillText(col.val, tx, my + 78);
+        });
+
+        // 2. 방사선 시표 (7cm x 7cm, 화면 중앙과 동일)
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 20px Arial, sans-serif';
+        ctx.fillText('7cm × 7cm 방사선 시표 (수직 31mm, 수평 15.5mm, 대각선 10.33mm)', 450, 210);
+
+        const boxSize = 620;
+        const boxX = (canvas.width - boxSize) / 2;
+        const boxY = 235;
+        const mmToPx = boxSize / 70;
+        const cx = boxX + boxSize / 2;
+        const cy = boxY + boxSize / 2;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(boxX, boxY, boxSize, boxSize);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(boxX, boxY, boxSize, boxSize);
+
+        const lineStrokePx = strokeMm * mmToPx;
+        const lineOffset = lineStrokePx * 4;
+        const rStart = Math.max(4.5, digitHeightMm * 1.15) * mmToPx;
+
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = lineStrokePx;
+        ctx.lineCap = 'butt';
+
+        const vLenPx = Math.min(34, 31) * mmToPx;
+        const hLenPx = Math.min(34 * mmToPx, rStart + 15.5 * 0.65 * mmToPx);
+        const dLenPx = 10.33 * mmToPx;
+
+        [-lineOffset, 0, lineOffset].forEach(off => {
+          ctx.beginPath();
+          ctx.moveTo(cx + off, cy - rStart); ctx.lineTo(cx + off, cy - vLenPx);
+          ctx.moveTo(cx + off, cy + rStart); ctx.lineTo(cx + off, cy + vLenPx);
+          ctx.moveTo(cx - rStart, cy + off); ctx.lineTo(cx - hLenPx, cy + off);
+          ctx.moveTo(cx + rStart, cy + off); ctx.lineTo(cx + hLenPx, cy + off);
+          ctx.stroke();
+        });
+
+        [45, 135, 225, 315].forEach(deg => {
+          const rad = deg * Math.PI / 180;
+          const ux = Math.cos(rad), uy = Math.sin(rad);
+          const nx = -uy, ny = ux;
+          [-lineOffset, 0, lineOffset].forEach(off => {
+            ctx.beginPath();
+            ctx.moveTo(cx + ux * rStart + nx * off, cy + uy * rStart + ny * off);
+            ctx.lineTo(cx + ux * (rStart + dLenPx) + nx * off, cy + uy * (rStart + dLenPx) + ny * off);
+            ctx.stroke();
+          });
+        });
+
+        ctx.fillStyle = '#000000';
+        ctx.font = `bold ${(digitHeightMm * 1.38 * mmToPx).toFixed(1)}px Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('3', cx, cy);
+
+        // 3. 카메라 영상 구역 (화면 하단과 동일: 4.5배 확대 + L/R 마커)
+        const vx = 60, vy = 890, vw = 780, vh = 220;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(vx, vy, vw, vh);
+        ctx.clip();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(vx, vy, vw, vh);
+        if (els.video.readyState >= 2) {
+          const zW = vw * CAMERA_ZOOM;
+          const zH = vh * CAMERA_ZOOM;
+          ctx.translate(vx + vw / 2, vy + vh / 2);
+          ctx.scale(-1, 1);
+          ctx.drawImage(els.video, -zW / 2, -zH / 2, zW, zH);
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(vx, vy, vw, vh);
+
+        // 4.5배 확대 배지
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(vx + 12, vy + 12, 108, 32);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 18px Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('4.5× 확대', vx + 66, vy + 28);
+
+        // 눈동자 L / R 마커를 현재 위치 그대로 그리기
+        const drawMarker = (nx, ny, label, strokeColor, fillColor) => {
+          const px = vx + nx * vw;
+          const py = vy + ny * vh;
+          ctx.beginPath();
+          ctx.arc(px, py, 20, 0, Math.PI * 2);
+          ctx.fillStyle = fillColor;
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = strokeColor;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 18px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, px, py);
+        };
+        drawMarker(state.lx, state.ly, 'L', '#22c55e', 'rgba(34, 197, 94, 0.22)');
+        drawMarker(state.rx, state.ry, 'R', '#38bdf8', 'rgba(56, 189, 248, 0.25)');
+
+        const now = new Date();
+        const stamp = now.getFullYear().toString() +
+          String(now.getMonth() + 1).padStart(2, '0') +
+          String(now.getDate()).padStart(2, '0') + '_' +
+          String(now.getHours()).padStart(2, '0') +
+          String(now.getMinutes()).padStart(2, '0') +
+          String(now.getSeconds()).padStart(2, '0');
+        const fileName = `시표측정_${stamp}.jpg`;
+
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        if (isMobile && navigator.share && canvas.toBlob) {
+          canvas.toBlob(async (blob) => {
+            if (!blob) return downloadJpg(canvas, fileName);
+            const file = new File([blob], fileName, { type: 'image/jpeg' });
+            try {
+              await navigator.share({ files: [file], title: fileName });
+              els.voiceStatus.textContent = `공유 시트 열림: ${fileName}`;
+            } catch (e) {
+              downloadJpg(canvas, fileName);
+            }
+          }, 'image/jpeg', 0.95);
+        } else {
+          downloadJpg(canvas, fileName);
+        }
+      } catch (err) {
+        els.voiceStatus.textContent = `캡처 오류: ${err.message}`;
+      }
+    }
+
+    function downloadJpg(canvas, fileName) {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/jpeg', 0.95);
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      els.voiceStatus.textContent = `JPG 저장 완료: ${fileName}`;
+    }
+
+    // 휴대폰 화면 평면의 회전: 기준 버튼을 누른 자세에서 상대각을 누적 추적.
+    // DeviceOrientation alpha는 기기마다 방향 부호가 다를 수 있어,
+    // 화면 방향 보정과 실제 회전 방향은 브라우저/기기에서 확인해야 합니다.
+    const rotation = { baseline: null, last: null, accumulated: 0, current: null, active: false };
+    const rotationAngleEl = document.getElementById('rotationAngle');
+    const rotationStatusEl = document.getElementById('rotationStatus');
+    const normalize360 = v => ((v % 360) + 360) % 360;
+    const signedDelta = (a, b) => ((a - b + 540) % 360) - 180;
+    function onRotationSensor(e) {
+      if (e.alpha == null || !Number.isFinite(e.alpha)) return;
+      // alpha: 나침반 방향 회전. 표준 alpha 증가 방향을 화면의 시계방향으로 취급.
+      const raw = normalize360(e.alpha);
+      rotation.current = raw;
+      if (!rotation.active) return;
+      if (rotation.last !== null) rotation.accumulated += signedDelta(raw, rotation.last);
+      rotation.last = raw;
+      // 시계방향: 180 - 각도, 반시계방향: 0 + 각도.
+      // 양 방향 모두 0~180 범위로 환산.
+      const clockwise = rotation.accumulated >= 0;
+      const angle = clockwise ? 180 - rotation.accumulated : -rotation.accumulated;
+      const shown = ((angle % 180) + 180) % 180;
+      rotationAngleEl.textContent = `${shown.toFixed(1)}°`;
+      rotationStatusEl.textContent = clockwise ? '시계 방향 기준' : '반시계 방향 기준';
+    }
+    window.addEventListener('deviceorientation', onRotationSensor, true);
+    document.getElementById('rotationRefBtn').addEventListener('click', async () => {
+      if (typeof DeviceOrientationEvent === 'undefined') {
+        rotationStatusEl.textContent = '이 기기는 방향 센서를 지원하지 않습니다.';
+        return;
+      }
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        try {
+          const permission = await DeviceOrientationEvent.requestPermission();
+          if (permission !== 'granted') { rotationStatusEl.textContent = '방향 센서 권한이 필요합니다.'; return; }
+        } catch (err) { rotationStatusEl.textContent = '센서 권한 오류: ' + err.message; return; }
+      }
+      rotation.active = true;
+      rotation.accumulated = 0;
+      rotation.last = rotation.current;
+      rotationAngleEl.textContent = '0.0°';
+      rotationStatusEl.textContent = rotation.current === null ? '센서 신호 대기 중…' : '회전 기준 설정 완료';
+    });
+
+    // 이벤트 연결
+    els.retryCamBtn.addEventListener('click', startCamera);
+    els.voiceBtn.addEventListener('click', toggleVoice);
+    els.captureBtn.addEventListener('click', captureCompositeImage);
+
+    els.autoTrackToggle.addEventListener('change', (e) => {
+      state.autoTrack = e.target.checked;
+      els.trackStatus.textContent = state.autoTrack ? '눈동자 자동 추적 대기' : '수동 드래그 모드';
+    });
+
+    els.setRefBtn.addEventListener('click', () => {
+      state.refDistM = state.distM;
+      els.refStatus.textContent = `기준 고정됨`;
+      els.refStatus.className = 'badge ok';
+      els.refBaselineInfo.textContent = `기준: ${state.refDistM.toFixed(2)}m`;
+    });
+
+    els.manualDistSlider.addEventListener('input', (e) => {
+      state.distM = parseFloat(e.target.value);
+      updateOptotype();
+    });
+
+    els.settingsBtn.addEventListener('click', () => els.settingsModal.classList.add('open'));
+    els.closeSettingsBtn.addEventListener('click', () => {
+      state.pdMm = parseFloat(els.pdInput.value) || 63;
+      state.fovDeg = parseFloat(els.fovInput.value) || 65;
+      state.scale = parseFloat(els.scaleInput.value) || 1.0;
+      els.scaleVal.textContent = state.scale.toFixed(2);
+      document.documentElement.style.setProperty('--cm-scale', state.scale);
+      saveDeviceSettings();
+      recalculateFromMarkers();
+      els.settingsModal.classList.remove('open');
+    });
+
+    els.scaleInput.addEventListener('input', (e) => {
+      state.scale = parseFloat(e.target.value);
+      els.scaleVal.textContent = state.scale.toFixed(2);
+      document.documentElement.style.setProperty('--cm-scale', state.scale);
+    });
+
+    // 초기화
+    loadDeviceSettings();
+    updateOptotype();
+    startCamera();
+  </script>
+</body>
+</html>
