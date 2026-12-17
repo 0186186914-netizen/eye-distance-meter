@@ -421,8 +421,8 @@
         <input type="number" id="pdInput" min="8" max="14" step="0.1" value="11" />
       </label>
       <label class="field">
-        <span>카메라 가로 화각 FOV (°)</span>
-        <input type="number" id="fovInput" min="35" max="100" step="1" value="65" />
+        <span>카메라 수평 화각 FOV (°)</span>
+        <input type="number" id="fovInput" min="25" max="110" step="0.01" value="65" />
       </label>
       <label class="field">
         <span>물리 7cm 화면 보정 배율 (<strong id="scaleVal">1.00</strong>×)</span>
@@ -496,106 +496,103 @@
       lastCaptureAt: 0
     };
 
-    // 기기 자동 감지 및 프리셋 (전면 카메라 대표 가로 화각 FOV)
+    // 제조사 공개 자료 기반 모델별 화각. Samsung S24/S25 전면 80°는
+    // 제조사 표기 FOV로, 수평 여부가 명시되지 않아 대각 화각 가정값으로 환산합니다.
+    // 미확인 모델은 정확한 제조사 화각이라고 표시하지 않습니다.
+    const CAMERA_PROFILES = [
+      {name:'Galaxy S24 / S24+ / S24 Ultra', re:/SM-S92[168]|SM-S921|SM-S926|SM-S928|Galaxy S24/i, diagonal:80, source:'삼성 공식 전면 FOV 80°'},
+      {name:'Galaxy S25 / S25+ / S25 Ultra', re:/SM-S93[168]|SM-S931|SM-S936|SM-S938|Galaxy S25/i, diagonal:80, source:'삼성 공식 전면 FOV 80°'}
+    ];
+    let detectedModel = '';
+    let fovSource = '기기별 사양 미확인 · 추정';
+    let manualFov = false;
+    let baseFov = 65;
+    const STORAGE_KEY_FOV = 'optotype_fov_profile_v1';
     function detectDeviceProfile() {
       const ua = navigator.userAgent || '';
-      const dpr = window.devicePixelRatio || 1;
-      const w = screen.width;
-      const h = screen.height;
-      let label = 'PC/웹캠';
-      let defaultFov = 62;
-
-      if (/iPhone/i.test(ua)) {
-        // iPhone 전면 TrueDepth 카메라 (대부분 12MP 광각 기준 가로 화각 약 66~70도)
-        label = 'iPhone';
-        defaultFov = (w >= 428 || h >= 926) ? 69 : 67;
-      } else if (/iPad/i.test(ua)) {
-        // iPad 초광각 센터 스테이지 전면 카메라 대응
-        label = 'iPad';
-        defaultFov = 72;
-      } else if (/SM-S9|SM-G99|SM-G98/i.test(ua)) {
-        label = 'Galaxy S';
-        defaultFov = 70;
-      } else if (/SM-F7|SM-F9/i.test(ua)) {
-        label = 'Galaxy Z';
-        defaultFov = 72;
-      } else if (/SM-|Galaxy|Samsung/i.test(ua)) {
-        label = 'Galaxy';
-        defaultFov = 69;
-      } else if (/Pixel/i.test(ua)) {
-        label = 'Pixel';
-        defaultFov = 71;
-      } else if (/Android/i.test(ua)) {
-        label = 'Android';
-        defaultFov = 68;
-      }
-      return { label, defaultFov, infoText: `${label} · ${w}×${h} (DPR ${dpr.toFixed(1)})` };
+      const model = detectedModel || ua;
+      const match = CAMERA_PROFILES.find(p => p.re.test(model));
+      let label = /iPhone/i.test(ua) ? 'iPhone' : /iPad/i.test(ua) ? 'iPad' :
+        /Samsung|SM-|Galaxy/i.test(model) ? 'Galaxy' : /Pixel/i.test(model) ? 'Pixel' :
+        /Android/i.test(ua) ? 'Android' : 'PC/웹캠';
+      if (match) label = match.name;
+      // 정확한 모델별 사양이 없는 경우 기존 추정값 사용
+      let defaultFov = /iPhone/i.test(ua) ? 67 : /iPad/i.test(ua) ? 72 :
+        /Pixel/i.test(model) ? 71 : /Samsung|SM-|Galaxy/i.test(model) ? 69 :
+        /Android/i.test(ua) ? 68 : 62;
+      return {label, match, defaultFov, infoText:`${label} · 모델 ${detectedModel || '브라우저 미제공'} · ${screen.width}×${screen.height}`};
     }
-
-    // 실제 연결된 카메라 트랙의 해상도 비율을 읽어 가로 화각(FOV)을 자동 보정
-    function autoTuneFovFromStream(stream) {
-      if (!stream) return;
-      const track = stream.getVideoTracks()[0];
-      if (!track || typeof track.getSettings !== 'function') return;
-
-      const s = track.getSettings();
-      const vw = s.width || els.video.videoWidth || 1280;
-      const vh = s.height || els.video.videoHeight || 720;
-      const aspect = vw / vh;
-
-      // 사용자가 직접 설정 모달에서 저장한 값이 없을 때만 스트림 비율 기반 자동 보정
-      let hasUserSavedFov = false;
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        if (typeof saved.fovDeg === 'number') hasUserSavedFov = true;
-      } catch (e) {}
-
-      if (!hasUserSavedFov) {
-        const profile = detectDeviceProfile();
-        // 세로 모드(aspect < 1)일 때는 센서 크롭을 반영해 가로 화각을 자동 조정
-        let tunedFov = profile.defaultFov;
-        if (aspect < 1) {
-          tunedFov = Math.round(Math.max(42, Math.min(72, profile.defaultFov * Math.max(0.72, aspect))));
-        } else {
-          tunedFov = profile.defaultFov;
-        }
-        state.fovDeg = tunedFov;
-        els.fovInput.value = tunedFov;
-        els.deviceBadge.textContent = `기기: ${profile.label} (화각 ${tunedFov}°)`;
-        els.modalDeviceInfo.textContent = `${profile.infoText} · 영상 ${vw}×${vh} · 자동 FOV ${tunedFov}°`;
-        recalculateFromMarkers();
-      } else {
-        els.deviceBadge.textContent = `기기: ${detectDeviceProfile().label} (화각 ${state.fovDeg}°)`;
-      }
+    // 대각 화각에서 해당 영상 가로세로비의 수평 화각을 환산.
+    // 센서 크롭·전자식 손떨림 보정은 브라우저가 알려주지 않으므로 오차 가능.
+    function diagonalToHorizontal(diagonalDeg, aspect) {
+      return 2 * Math.atan(Math.tan(diagonalDeg * Math.PI / 360) * aspect / Math.sqrt(1 + aspect*aspect)) * 180 / Math.PI;
     }
-
-    function loadDeviceSettings() {
+    function readSavedFov() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_FOV) || '{}'); } catch(e) { return {}; }
+    }
+    function updateCameraProfile() {
       const profile = detectDeviceProfile();
-      state.fovDeg = profile.defaultFov;
+      const vw = els.video.videoWidth || 1280;
+      const vh = els.video.videoHeight || 720;
+      const aspect = vw / vh;
+      const stored = readSavedFov();
+      manualFov = stored.manual === true && Number.isFinite(stored.fovDeg);
+      if (manualFov) {
+        state.fovDeg = stored.fovDeg;
+        fovSource = '사용자 직접 설정';
+      } else if (profile.match) {
+        state.fovDeg = diagonalToHorizontal(profile.match.diagonal, aspect);
+        fovSource = profile.match.source + ' · 대각→수평 환산(가정)';
+      } else {
+        state.fovDeg = profile.defaultFov;
+        fovSource = '기종별 제조사 사양 없음 · 기존 추정값';
+      }
+      baseFov = state.fovDeg;
+      els.fovInput.value = state.fovDeg.toFixed(2);
+      els.deviceBadge.textContent = `${profile.label} · 수평 ${state.fovDeg.toFixed(1)}°`;
+      els.modalDeviceInfo.textContent = `${profile.infoText} · 영상 ${vw}×${vh} · ${fovSource}`;
+      let detail = document.getElementById('fovDetail');
+      if (!detail) {
+        detail = document.createElement('div');
+        detail.id = 'fovDetail';
+        detail.style.cssText = 'font-size:0.78rem;color:#475569;line-height:1.5';
+        els.fovInput.closest('label').appendChild(detail);
+      }
+      detail.textContent = `적용 수평 화각 ${state.fovDeg.toFixed(2)}° | ${fovSource}. 영상 크롭 시 실제 화각과 차이날 수 있습니다.`;
+      recalculateFromMarkers();
+    }
+    function autoTuneFovFromStream(stream) { updateCameraProfile(); }
+    async function detectDetailedModel() {
+      try {
+        if (navigator.userAgentData?.getHighEntropyValues) {
+          const hints = await navigator.userAgentData.getHighEntropyValues(['model']);
+          if (hints.model) detectedModel = hints.model;
+        }
+      } catch(e) {}
+      if (!detectedModel) {
+        const m = (navigator.userAgent || '').match(/SM-[A-Z0-9]+|Pixel [0-9]+(?: Pro| XL|a)?|Galaxy S2[45]/i);
+        if (m) detectedModel = m[0];
+      }
+      updateCameraProfile();
+    }
+    function loadDeviceSettings() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         if (typeof saved.irisMm === 'number') state.irisMm = saved.irisMm;
-        if (typeof saved.fovDeg === 'number') state.fovDeg = saved.fovDeg;
         if (typeof saved.scale === 'number') state.scale = saved.scale;
-      } catch (e) {}
-
+      } catch(e) {}
       els.pdInput.value = state.irisMm;
-      els.fovInput.value = state.fovDeg;
       els.scaleInput.value = state.scale;
       els.scaleVal.textContent = state.scale.toFixed(2);
       document.documentElement.style.setProperty('--cm-scale', state.scale);
-      els.deviceBadge.textContent = `기기: ${profile.label} (화각 ${state.fovDeg}°)`;
-      els.modalDeviceInfo.textContent = profile.infoText;
+      updateCameraProfile();
+      detectDetailedModel();
     }
-
     function saveDeviceSettings() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          irisMm: state.irisMm,
-          fovDeg: state.fovDeg,
-          scale: state.scale
-        }));
-      } catch (e) {}
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({irisMm:state.irisMm, scale:state.scale}));
+        localStorage.setItem(STORAGE_KEY_FOV, JSON.stringify({manual:manualFov, fovDeg:state.fovDeg}));
+      } catch(e) {}
     }
 
     // 거리 계산 및 3줄 방사선 시표 실시간 갱신
@@ -1187,14 +1184,26 @@
       updateOptotype();
     });
 
+    const resetFovBtn = document.createElement('button');
+    resetFovBtn.textContent = '제조사 화각 자동 적용 (수동값 초기화)';
+    resetFovBtn.type = 'button';
+    els.fovInput.closest('label').appendChild(resetFovBtn);
+    resetFovBtn.addEventListener('click', () => {
+      manualFov = false;
+      try { localStorage.removeItem(STORAGE_KEY_FOV); } catch(e) {}
+      updateCameraProfile();
+    });
     els.settingsBtn.addEventListener('click', () => els.settingsModal.classList.add('open'));
     els.closeSettingsBtn.addEventListener('click', () => {
       state.irisMm = parseFloat(els.pdInput.value) || 11;
       state.fovDeg = parseFloat(els.fovInput.value) || 65;
+      manualFov = true;
+      fovSource = '사용자 직접 설정';
       state.scale = parseFloat(els.scaleInput.value) || 1.0;
       els.scaleVal.textContent = state.scale.toFixed(2);
       document.documentElement.style.setProperty('--cm-scale', state.scale);
       saveDeviceSettings();
+      updateCameraProfile();
       recalculateFromMarkers();
       els.settingsModal.classList.remove('open');
     });
