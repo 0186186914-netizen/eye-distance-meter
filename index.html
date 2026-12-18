@@ -381,6 +381,7 @@
         <svg id="optotypeSvg" viewBox="-26.99 -26.99 53.98 53.98" xmlns="http://www.w3.org/2000/svg">
           <g id="mainAxes" stroke="#000000" stroke-linecap="butt"></g>
           <g id="diagAxes" stroke="#000000" stroke-linecap="butt"></g>
+          <g id="axisRedDots" fill="#e00000"></g>
           <circle id="centerGap" cx="0" cy="0" r="6" fill="#ffffff" />
           <text id="optotypeDigit" x="0" y="0" text-anchor="middle" dominant-baseline="central"
                 font-family="Arial, sans-serif" font-weight="800" fill="#000000">3</text>
@@ -673,6 +674,32 @@
         mainHtml += `<line x1="${rStart}" y1="${off}" x2="${Math.min(26.3, rStart + hLen * 0.65)}" y2="${off}" stroke-width="${strokeMm}" />`;
       });
       els.mainAxes.innerHTML = mainHtml;
+
+      // 난시축 식별용 빨간 점: 수직·수평 3선 중 양쪽 바깥 선의 바깥쪽에 배치.
+      // 점 지름 = 선폭/2, 선 바깥 가장자리와 점 가장자리 간격 = 점 지름의 2배.
+      // 같은 열/행의 점 중심 간격 = 점 지름의 4배.
+      const dotD = strokeMm / 2;
+      const dotR = dotD / 2;
+      const outerDotOffset = lineOffset + strokeMm / 2 + 2 * dotD + dotR;
+      const dotStep = dotD * 4;
+      const verticalEnd = Math.min(26.3, vLen);
+      const horizontalEnd = Math.min(26.3, rStart + hLen * 0.65);
+      let dotHtml = '';
+      const addDot = (x, y) => {
+        dotHtml += `<circle cx="${x.toFixed(4)}" cy="${y.toFixed(4)}" r="${dotR.toFixed(4)}" />`;
+      };
+      for (const sign of [-1, 1]) {
+        // 중앙 숫자 주변의 빈 영역은 유지하고, 위·아래 수직선 옆에 점을 찍습니다.
+        for (const half of [-1, 1]) {
+          for (let t = rStart + dotR; t <= verticalEnd - dotR + 1e-6; t += dotStep) {
+            addDot(sign * outerDotOffset, half * t);
+          }
+          for (let t = rStart + dotR; t <= horizontalEnd - dotR + 1e-6; t += dotStep) {
+            addDot(half * t, sign * outerDotOffset);
+          }
+        }
+      }
+      document.getElementById('axisRedDots').innerHTML = dotHtml;
 
       let diagHtml = '';
       [45, 135, 225, 315].forEach(deg => {
@@ -1045,6 +1072,28 @@
           ctx.moveTo(cx + ux * 15 * mmToPx, cy + uy * 15 * mmToPx);
           ctx.lineTo(cx + ux * (15 + 10.33 / 2) * mmToPx, cy + uy * (15 + 10.33 / 2) * mmToPx);
           ctx.stroke();
+        }
+
+        // JPG에도 동일한 난시축 빨간 점을 기록합니다.
+        const dotDPx = lineStrokePx / 2;
+        const dotRPx = dotDPx / 2;
+        const dotSidePx = lineOffset + lineStrokePx / 2 + 2 * dotDPx + dotRPx;
+        const dotStepPx = dotDPx * 4;
+        ctx.fillStyle = '#e00000';
+        const paintDot = (x, y) => {
+          ctx.beginPath();
+          ctx.arc(cx + x, cy + y, dotRPx, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        for (const sign of [-1, 1]) {
+          for (const half of [-1, 1]) {
+            for (let t = rStart + dotRPx; t <= vLenPx - dotRPx + 1e-6; t += dotStepPx) {
+              paintDot(sign * dotSidePx, half * t);
+            }
+            for (let t = rStart + dotRPx; t <= hLenPx - dotRPx + 1e-6; t += dotStepPx) {
+              paintDot(half * t, sign * dotSidePx);
+            }
+          }
         }
 
         ctx.fillStyle = '#000000';
