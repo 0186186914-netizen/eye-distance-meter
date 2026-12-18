@@ -176,13 +176,15 @@
       cursor: pointer;
     }
 
-    /* 7cm x 7cm 방사선 시표 영역 */
+    /* 5.398cm x 5.398cm 방사선 시표 영역 */
     .optotype-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
       padding: 12px 0;
+      width: 100%;
+      overflow-x: auto;
     }
 
     .optotype-caption {
@@ -192,17 +194,26 @@
     }
 
     .optotype-box {
-      width: calc(7cm * var(--cm-scale));
-      height: calc(7cm * var(--cm-scale));
+      width: calc(5.398cm * var(--cm-scale));
+      height: calc(5.398cm * var(--cm-scale));
       background: #ffffff;
       border: 1.5px solid #94a3b8;
+      box-sizing: border-box;
       border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
       overflow: hidden;
+      flex-shrink: 0;
     }
+
+    .size-calibration { width: 100%; max-width: 420px; padding: 12px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .size-calibration input[type="range"] { width: 100%; }
+    .size-calibration .calib-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .size-calibration input[type="number"] { width: 85px; padding: 7px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 16px; }
+    .size-calibration button { padding: 7px 12px; }
+    .calib-hint { font-size: 12px; color: #334155; line-height: 1.5; }
 
     #optotypeSvg {
       width: 100%;
@@ -363,17 +374,28 @@
       </div>
     </div>
 
-    <!-- 2. 방사선 시표 (7cm x 7cm) -->
+    <!-- 2. 방사선 시표 (5.398cm x 5.398cm) -->
     <div class="optotype-wrap">
-      <div class="optotype-caption">7cm × 7cm 방사선 시표 (수직 31mm, 수평 15.5mm, 대각선 10.33mm)</div>
+      <div class="optotype-caption">5.398cm × 5.398cm 방사선 시표 (수직 24.5mm, 수평 15.5mm, 대각선 10.33mm)</div>
       <div class="optotype-box">
-        <svg id="optotypeSvg" viewBox="-35 -35 70 70" xmlns="http://www.w3.org/2000/svg">
+        <svg id="optotypeSvg" viewBox="-26.99 -26.99 53.98 53.98" xmlns="http://www.w3.org/2000/svg">
           <g id="mainAxes" stroke="#000000" stroke-linecap="butt"></g>
           <g id="diagAxes" stroke="#000000" stroke-linecap="butt"></g>
           <circle id="centerGap" cx="0" cy="0" r="6" fill="#ffffff" />
           <text id="optotypeDigit" x="0" y="0" text-anchor="middle" dominant-baseline="central"
                 font-family="Arial, sans-serif" font-weight="800" fill="#000000">3</text>
         </svg>
+      </div>
+      <div class="size-calibration">
+        <strong>시표 실제 크기 맞추기 — 가로·세로 5.398cm</strong>
+        <div class="calib-hint">신용카드의 짧은 변(53.98mm)을 화면에 대고 흰색 시표의 바깥 테두리 한 변이 같아지도록 조절하세요. 시표의 숫자·방사선도 함께 확대/축소됩니다.</div>
+        <input type="range" id="quickScaleInput" min="0.40" max="2.50" step="0.01" value="1.00" aria-label="시표 크기 확대 축소" />
+        <div class="calib-row">
+          <label for="quickScaleNumber">크기 배율 <strong id="quickScaleText">1.00×</strong></label>
+          <input id="quickScaleNumber" type="number" min="0.40" max="2.50" step="0.01" value="1.00" inputmode="decimal" aria-label="크기 배율 직접 입력" />
+          <button type="button" id="quickScaleReset">기본 크기</button>
+        </div>
+        <div class="calib-hint" id="quickScaleStatus">설정은 이 휴대폰에 자동 저장됩니다.</div>
       </div>
     </div>
 
@@ -425,8 +447,8 @@
         <input type="number" id="fovInput" min="25" max="110" step="0.01" value="65" />
       </label>
       <label class="field">
-        <span>물리 7cm 화면 보정 배율 (<strong id="scaleVal">1.00</strong>×)</span>
-        <input type="range" id="scaleInput" min="0.50" max="1.80" step="0.01" value="1.00" />
+        <span>신용카드 5.398cm 화면 보정 배율 (<strong id="scaleVal">1.00</strong>×)</span>
+        <input type="range" id="scaleInput" min="0.40" max="2.50" step="0.01" value="1.00" />
       </label>
       <div class="btn-row" style="margin-top:6px;">
         <button class="primary" id="closeSettingsBtn">닫기 / 저장</button>
@@ -437,7 +459,7 @@
   <script>
     // 카메라 영상 확대 배율 (실시간 화면, 동공 좌표, 홍채 직경, 거리 계산, JPG 캡처 공통 적용)
     const CAMERA_ZOOM = 4.5;
-    const STORAGE_KEY = 'optotype_dist_settings_v2';
+    const STORAGE_KEY = 'optotype_dist_settings_card5398_v1';
 
     const els = {
       video: document.getElementById('video'),
@@ -602,6 +624,7 @@
       els.scaleInput.value = state.scale;
       els.scaleVal.textContent = state.scale.toFixed(2);
       document.documentElement.style.setProperty('--cm-scale', state.scale);
+      syncQuickScale();
       updateCameraProfile();
       detectDetailedModel();
     }
@@ -635,7 +658,7 @@
       els.optotypeDigit.setAttribute('font-size', (digitHeightMm * 1.38).toFixed(2));
 
       // 수직(31mm), 수평(15.5mm), 대각선(10.33mm) 3줄 렌더링
-      const vLen = 31;
+      const vLen = 24.5;
       const hLen = 15.5;
       const dLen = 10.33;
       const rStart = gapR;
@@ -643,11 +666,11 @@
       let mainHtml = '';
       [-lineOffset, 0, lineOffset].forEach(off => {
         // 수직 상/하
-        mainHtml += `<line x1="${off}" y1="${-rStart}" x2="${off}" y2="${-Math.min(34, vLen)}" stroke-width="${strokeMm}" />`;
-        mainHtml += `<line x1="${off}" y1="${rStart}" x2="${off}" y2="${Math.min(34, vLen)}" stroke-width="${strokeMm}" />`;
+        mainHtml += `<line x1="${off}" y1="${-rStart}" x2="${off}" y2="${-Math.min(26.3, vLen)}" stroke-width="${strokeMm}" />`;
+        mainHtml += `<line x1="${off}" y1="${rStart}" x2="${off}" y2="${Math.min(26.3, vLen)}" stroke-width="${strokeMm}" />`;
         // 수평 좌/우
-        mainHtml += `<line x1="${-rStart}" y1="${off}" x2="${-Math.min(34, rStart + hLen * 0.65)}" y2="${off}" stroke-width="${strokeMm}" />`;
-        mainHtml += `<line x1="${rStart}" y1="${off}" x2="${Math.min(34, rStart + hLen * 0.65)}" y2="${off}" stroke-width="${strokeMm}" />`;
+        mainHtml += `<line x1="${-rStart}" y1="${off}" x2="${-Math.min(26.3, rStart + hLen * 0.65)}" y2="${off}" stroke-width="${strokeMm}" />`;
+        mainHtml += `<line x1="${rStart}" y1="${off}" x2="${Math.min(26.3, rStart + hLen * 0.65)}" y2="${off}" stroke-width="${strokeMm}" />`;
       });
       els.mainAxes.innerHTML = mainHtml;
 
@@ -962,15 +985,15 @@
           ctx.fillText(col.val, tx, my + 78);
         });
 
-        // 2. 방사선 시표 (7cm x 7cm, 화면 중앙과 동일)
+        // 2. 방사선 시표 (5.398cm x 5.398cm, 화면 중앙과 동일)
         ctx.fillStyle = '#64748b';
         ctx.font = 'bold 20px Arial, sans-serif';
-        ctx.fillText('7cm × 7cm 방사선 시표 (수직 31mm, 수평 15.5mm, 대각선 10.33mm)', 450, 210);
+        ctx.fillText('5.398cm × 5.398cm 방사선 시표 (수직 24.5mm, 수평 15.5mm, 대각선 10.33mm)', 450, 210);
 
         const boxSize = 620;
         const boxX = (canvas.width - boxSize) / 2;
         const boxY = 235;
-        const mmToPx = boxSize / 70;
+        const mmToPx = boxSize / 53.98;
         const cx = boxX + boxSize / 2;
         const cy = boxY + boxSize / 2;
 
@@ -988,8 +1011,8 @@
         ctx.lineWidth = lineStrokePx;
         ctx.lineCap = 'butt';
 
-        const vLenPx = Math.min(34, 31) * mmToPx;
-        const hLenPx = Math.min(34 * mmToPx, rStart + 15.5 * 0.65 * mmToPx);
+        const vLenPx = Math.min(26.3, 24.5) * mmToPx;
+        const hLenPx = Math.min(26.3 * mmToPx, rStart + 15.5 * 0.65 * mmToPx);
         const dLenPx = 10.33 * mmToPx;
 
         [-lineOffset, 0, lineOffset].forEach(off => {
@@ -1217,19 +1240,38 @@
       manualFov = true;
       fovSource = '사용자 직접 설정';
       state.scale = parseFloat(els.scaleInput.value) || 1.0;
-      els.scaleVal.textContent = state.scale.toFixed(2);
-      document.documentElement.style.setProperty('--cm-scale', state.scale);
+      syncQuickScale();
       saveDeviceSettings();
       updateCameraProfile();
       recalculateFromMarkers();
       els.settingsModal.classList.remove('open');
     });
 
-    els.scaleInput.addEventListener('input', (e) => {
-      state.scale = parseFloat(e.target.value);
-      els.scaleVal.textContent = state.scale.toFixed(2);
-      document.documentElement.style.setProperty('--cm-scale', state.scale);
-    });
+    const quickScaleInput = document.getElementById('quickScaleInput');
+    const quickScaleNumber = document.getElementById('quickScaleNumber');
+    const quickScaleText = document.getElementById('quickScaleText');
+    const quickScaleStatus = document.getElementById('quickScaleStatus');
+    function syncQuickScale() {
+      const v = Math.max(0.40, Math.min(2.50, Number(state.scale) || 1));
+      state.scale = v;
+      document.documentElement.style.setProperty('--cm-scale', v);
+      els.scaleInput.value = v;
+      els.scaleVal.textContent = v.toFixed(2);
+      quickScaleInput.value = v;
+      quickScaleNumber.value = v.toFixed(2);
+      quickScaleText.textContent = v.toFixed(2) + '×';
+      quickScaleStatus.textContent = '신용카드로 시표 바깥 테두리를 신용카드 짧은 변 5.398cm와 맞춰 주세요. 배율이 자동 저장됩니다.';
+    }
+    function setOptotypeScale(v) {
+      if (!Number.isFinite(Number(v))) return;
+      state.scale = Math.max(0.40, Math.min(2.50, Number(v)));
+      syncQuickScale();
+      saveDeviceSettings();
+    }
+    els.scaleInput.addEventListener('input', e => setOptotypeScale(e.target.value));
+    quickScaleInput.addEventListener('input', e => setOptotypeScale(e.target.value));
+    quickScaleNumber.addEventListener('change', e => setOptotypeScale(e.target.value));
+    document.getElementById('quickScaleReset').addEventListener('click', () => setOptotypeScale(1));
 
     // 초기화
     loadDeviceSettings();
